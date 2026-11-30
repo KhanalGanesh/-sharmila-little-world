@@ -689,3 +689,237 @@
   color: #9d456e;
   text-align: center;
 }
+
+/* =========================================
+   FASHION CLOSET - ACCORDION & SIDE PREVIEW
+========================================= */
+
+#fashionFields .fashion-closet-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  width: 100%;
+}
+
+#fashionFields .fashion-closet-category {
+  min-width: 0;
+  overflow: hidden;
+  background: #fffafd;
+  border: 1px solid #f0dce5;
+  border-radius: 15px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+#fashionFields .fashion-closet-category.is-open {
+  border-color: #e8b4c8;
+  box-shadow: 0 5px 18px rgba(190, 111, 139, .08);
+}
+
+#fashionFields .fashion-category-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 17px;
+  border: 0;
+  background: transparent;
+  color: #75475a;
+  text-align: left;
+  cursor: pointer;
+}
+
+#fashionFields .fashion-category-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+#fashionFields .fashion-category-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f9e8ef;
+  color: #bd7893;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#fashionFields .fashion-category-title strong {
+  display: block;
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#fashionFields .fashion-category-title small {
+  display: block;
+  margin-top: 3px;
+  color: #aa8997;
+  font-size: 10px;
+}
+
+#fashionFields .fashion-category-arrow {
+  flex: 0 0 auto;
+  color: #c77c96;
+  font-size: 21px;
+  transition: transform .2s ease;
+}
+
+#fashionFields .fashion-category-toggle[aria-expanded="true"] .fashion-category-arrow {
+  transform: rotate(180deg);
+}
+
+#fashionFields .fashion-category-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(115px, 155px);
+  align-items: start;
+  gap: 13px;
+  padding: 0 14px 15px;
+  border-top: 1px solid #f7e8ee;
+}
+
+#fashionFields .fashion-category-body[hidden] {
+  display: none;
+}
+
+#fashionFields .fashion-category-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  padding-top: 13px;
+}
+
+#fashionFields .fashion-choice {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+}
+
+#fashionFields .fashion-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#fashionFields .fashion-choice span {
+  display: inline-block;
+  padding: 8px 11px;
+  border: 1px solid #f0dce5;
+  border-radius: 20px;
+  background: white;
+  color: #96677b;
+  font-size: 11px;
+  line-height: 1.3;
+  transition: .2s ease;
+}
+
+#fashionFields .fashion-choice input:checked + span {
+  color: white;
+  background: #d98eaa;
+  border-color: #d98eaa;
+  box-shadow: 0 3px 9px rgba(217, 142, 170, .2);
+}
+
+#fashionFields .fashion-choice input:focus-visible + span {
+  outline: 2px solid #c96889;
+  outline-offset: 2px;
+}
+
+#fashionFields .fashion-category-preview {
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+  margin-top: 13px;
+  overflow: hidden;
+  border: 1px solid #f0dce5;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fff3f7, #fffaf8);
+  text-align: center;
+}
+
+#fashionFields .fashion-category-preview img {
+  display: block;
+  width: 100%;
+  height: 125px;
+  object-fit: cover;
+}
+
+#fashionFields .fashion-category-preview p {
+  margin: 8px 5px 2px;
+  color: #87516a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+#fashionFields .fashion-category-preview small {
+  display: block;
+  padding: 0 5px 9px;
+  color: #b18b9b;
+  font-size: 9px;
+}
+
+#fashionFields .fashion-preview-placeholder {
+  display: flex;
+  min-height: 125px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px;
+  color: #bd829a;
+}
+
+#fashionFields .fashion-preview-placeholder > span {
+  font-size: 29px;
+}
+
+#fashionFields .fashion-preview-placeholder small {
+  padding: 0;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+/* Small mobile screens */
+
+@media (max-width: 480px) {
+  #fashionFields .fashion-category-toggle {
+    padding: 13px 12px;
+  }
+
+  #fashionFields .fashion-category-title strong {
+    font-size: 14px;
+  }
+
+  #fashionFields .fashion-category-body {
+    grid-template-columns: minmax(0, 1fr) 105px;
+    gap: 8px;
+    padding: 0 9px 11px;
+  }
+
+  #fashionFields .fashion-category-options {
+    gap: 6px;
+  }
+
+  #fashionFields .fashion-choice span {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+
+  #fashionFields .fashion-category-preview img {
+    height: 105px;
+  }
+
+  #fashionFields .fashion-preview-placeholder {
+    min-height: 105px;
+  }
+}

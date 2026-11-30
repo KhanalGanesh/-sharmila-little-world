@@ -25,7 +25,7 @@
     }
   };
 
-  const saveData = (data) => {
+  const saveData = data => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   };
 
@@ -34,8 +34,8 @@
   const uid = () =>
     Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-  const escapeHTML = (value) =>
-    String(value ?? "").replace(/[&<>"']/g, (char) => ({
+  const escapeHTML = value =>
+    String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
       "<": "&lt;",
       ">": "&gt;",
@@ -43,19 +43,19 @@
       "'": "&#039;"
     })[char]);
 
-  const notify = (message) => {
+  const notify = message => {
     if (window.WorldAppearance?.showToast) {
       window.WorldAppearance.showToast(message);
     } else {
-      alert(message);
+      console.log(message);
     }
   };
 
-  const playSound = (name) => {
+  const playSound = name => {
     window.WorldAppearance?.sounds?.[name]?.();
   };
 
-  const ensureArray = (key) => {
+  const ensureArray = key => {
     if (!Array.isArray(database[key])) database[key] = [];
     return database[key];
   };
@@ -162,11 +162,13 @@
     },
 
     surprise: {
-      title: "Surprise Box",
-      subtitle: "A little happiness for today",
+      title: "Little Surprise Corner",
+      subtitle: "Spin, open a gift and discover something special",
       tools: [
+        ["magicbox", "🎁", "Magic Gift Box", "Open your mystery gift"],
+        ["luckyspin", "🎡", "Lucky Spin Wheel", "Spin to win a surprise"],
         ["compliment", "🌸", "Random Compliment", "Get a sweet compliment"],
-        ["mystery", "🎁", "Mystery Message", "Open a mystery message"],
+        ["mystery", "💌", "Mystery Message", "Open a secret message"],
         ["surprisebox", "💝", "Surprise Box", "Discover a little surprise"],
         ["randomtask", "🌟", "Random Challenge", "Try a small challenge"]
       ]
@@ -192,26 +194,30 @@
 
     modalBackdrop.innerHTML = `
       <div class="world-modal" role="dialog" aria-modal="true">
-        <button class="world-modal-close" type="button"
-          aria-label="Close">×</button>
-        <h2>${escapeHTML(title)}</h2>
+        <div class="world-modal-header">
+          <h2>${escapeHTML(title)}</h2>
+          <button class="world-modal-close" type="button"
+            aria-label="Close">×</button>
+        </div>
         <div class="world-modal-content">${content}</div>
       </div>
     `;
 
     document.body.appendChild(modalBackdrop);
 
-    $(".world-modal-close", modalBackdrop).addEventListener("click", closeModal);
+    $(".world-modal-close", modalBackdrop)
+      .addEventListener("click", closeModal);
 
     modalBackdrop.addEventListener("click", event => {
       if (event.target === modalBackdrop) closeModal();
     });
 
-    document.addEventListener("keydown", handleEscape, { once: true });
-
-    function handleEscape(event) {
-      if (event.key === "Escape") closeModal();
-    }
+    document.addEventListener("keydown", function handleEscape(event) {
+      if (event.key === "Escape") {
+        closeModal();
+        document.removeEventListener("keydown", handleEscape);
+      }
+    });
   }
 
   function inputField(label, name, placeholder = "", type = "text") {
@@ -594,24 +600,198 @@
     submitForm(
       config.title,
       config.fields,
-      values => {
-        addItem(config.key, values);
-      }
+      values => addItem(config.key, values)
     );
   }
 
-  function renderToolStorage(toolId, container) {
-    const config = toolConfigs[toolId];
-    if (!config) return;
+  /* -----------------------------------------------------
+     SURPRISE SOUND ENGINE
+     Sounds are generated locally using Web Audio.
+  ----------------------------------------------------- */
 
-    const key = config.key;
+  let audioContext = null;
 
-    renderSavedItems(container, key, config.render);
+  function getAudioContext() {
+    const AudioClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioClass) return null;
+
+    if (!audioContext) audioContext = new AudioClass();
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(() => {});
+    }
+
+    return audioContext;
+  }
+
+  function tone(frequency, duration = 0.15, type = "sine", volume = 0.08, delay = 0) {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const start = ctx.currentTime + delay;
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.03);
+  }
+
+  function playGameSound(type) {
+    switch (type) {
+      case "shake":
+        tone(180, 0.09, "triangle", 0.09);
+        tone(130, 0.08, "triangle", 0.07, 0.12);
+        tone(210, 0.09, "triangle", 0.08, 0.24);
+        break;
+
+      case "open":
+        tone(330, 0.18, "sine", 0.07);
+        tone(495, 0.22, "sine", 0.07, 0.12);
+        tone(660, 0.35, "sine", 0.08, 0.24);
+        break;
+
+      case "spin":
+        for (let i = 0; i < 12; i++) {
+          tone(220 + i * 24, 0.045, "square", 0.025, i * 0.13);
+        }
+        break;
+
+      case "tick":
+        tone(760, 0.045, "square", 0.045);
+        break;
+
+      case "win":
+        [523, 659, 784, 1047, 1318].forEach((frequency, index) => {
+          tone(frequency, 0.3, "sine", 0.07, index * 0.13);
+        });
+        break;
+
+      case "heart":
+        tone(392, 0.22, "sine", 0.07);
+        tone(523, 0.25, "sine", 0.07, 0.18);
+        tone(659, 0.38, "sine", 0.08, 0.36);
+        break;
+
+      case "sparkle":
+        tone(880, 0.12, "sine", 0.05);
+        tone(1174, 0.18, "sine", 0.05, 0.1);
+        tone(1568, 0.2, "sine", 0.04, 0.2);
+        break;
+    }
   }
 
   /* -----------------------------------------------------
-     SPECIAL TOOLS
+     PRIZE DATA
   ----------------------------------------------------- */
+
+  const prizes = [
+    {
+      emoji: "📱",
+      name: "A BRAND NEW IPHONE!",
+      message: "TAKE IT! Your dream phone is waiting. ♡",
+      type: "big"
+    },
+    {
+      emoji: "💎",
+      name: "A DIAMOND RING!",
+      message: "A little sparkle for someone special.",
+      type: "big"
+    },
+    {
+      emoji: "🧸",
+      name: "A CUTE TEDDY BEAR!",
+      message: "A soft hug whenever you need one.",
+      type: "gift"
+    },
+    {
+      emoji: "💐",
+      name: "A BOUQUET OF FLOWERS!",
+      message: "Because you deserve flowers, always.",
+      type: "gift"
+    },
+    {
+      emoji: "👜",
+      name: "A DESIGNER HANDBAG!",
+      message: "Your next stylish little adventure.",
+      type: "big"
+    },
+    {
+      emoji: "🌷",
+      name: "A MILLION FLOWERS!",
+      message: "Every flower is a little reminder of you.",
+      type: "gift"
+    },
+    {
+      emoji: "💄",
+      name: "LUXURY PERFUME!",
+      message: "A beautiful scent for a beautiful soul.",
+      type: "gift"
+    },
+    {
+      emoji: "🍫",
+      name: "CHOCOLATE HEAVEN!",
+      message: "Sweet things for a sweet person.",
+      type: "gift"
+    },
+    {
+      emoji: "👑",
+      name: "THE PRINCESS CROWN!",
+      message: "Because today, you are royalty.",
+      type: "big"
+    },
+    {
+      emoji: "🎟️",
+      name: "SHOPPING VOUCHER!",
+      message: "A little shopping happiness!",
+      type: "gift"
+    },
+    {
+      emoji: "❤️",
+      name: "YOU WON HIS HEART!",
+      message: "The most precious prize of all.",
+      type: "heart"
+    },
+    {
+      emoji: "💌",
+      name: "A SECRET LOVE LETTER!",
+      message: "Someone has something sweet to tell you.",
+      type: "heart"
+    },
+    {
+      emoji: "✨",
+      name: "A WISH COME TRUE!",
+      message: "Keep believing in your beautiful dreams.",
+      type: "special"
+    },
+    {
+      emoji: "🎀",
+      name: "A PINK SURPRISE!",
+      message: "A little gift wrapped just for you.",
+      type: "gift"
+    },
+    {
+      emoji: "💖",
+      name: "YOU ARE THE PRIZE!",
+      message: "No gift could ever be better than you.",
+      type: "heart"
+    },
+    {
+      emoji: "☕",
+      name: "A COZY DATE!",
+      message: "Coffee, conversations and your favourite person.",
+      type: "special"
+    }
+  ];
 
   const compliments = [
     "Your smile makes ordinary days feel special. ♡",
@@ -620,7 +800,10 @@
     "Never forget how special you are. 🌷",
     "Your little efforts matter more than you think.",
     "You make the world a little brighter.",
-    "Keep being your lovely self. 💗"
+    "Keep being your lovely self. 💗",
+    "You are someone's favourite notification.",
+    "Your kindness is your superpower.",
+    "You are more beautiful than you realise."
   ];
 
   const mysteryMessages = [
@@ -628,7 +811,9 @@
     "A beautiful surprise may be waiting for you.",
     "Take a moment to appreciate yourself today.",
     "Your next chapter can be your favourite one.",
-    "A little kindness can change someone's day."
+    "A little kindness can change someone's day.",
+    "You deserve a love that feels like home.",
+    "Your happiness looks beautiful on you."
   ];
 
   const challenges = [
@@ -666,8 +851,314 @@
     return array[Math.floor(Math.random() * array.length)];
   }
 
+  /* -----------------------------------------------------
+     MAGIC GIFT BOX
+  ----------------------------------------------------- */
+
+  function showMagicBox() {
+    openModal("Your Magic Gift Box 🎁", `
+      <div class="magic-game">
+        <div class="magic-intro">
+          <span class="magic-eyebrow">A LITTLE GIFT FOR YOU</span>
+          <h3>Something special is inside...</h3>
+          <p>Shake the box, open it and discover your surprise.</p>
+        </div>
+
+        <div class="magic-box-stage" id="magicBoxStage">
+          <div class="magic-glow"></div>
+          <div class="magic-spark magic-spark-one">✦</div>
+          <div class="magic-spark magic-spark-two">✧</div>
+          <div class="magic-spark magic-spark-three">♡</div>
+
+          <div class="magic-box" id="magicBox">
+            <div class="magic-box-lid">
+              <span class="magic-box-bow">🎀</span>
+            </div>
+            <div class="magic-box-body">
+              <span class="magic-box-ribbon"></span>
+              <span class="magic-box-heart">♡</span>
+            </div>
+          </div>
+
+          <div class="magic-prize" id="magicPrize">
+            <span class="magic-prize-emoji" id="magicPrizeEmoji">🎁</span>
+          </div>
+        </div>
+
+        <p class="magic-status" id="magicStatus">
+          Your surprise is waiting...
+        </p>
+
+        <div class="magic-prize-result" id="magicPrizeResult" hidden>
+          <span class="magic-result-label">YOU UNLOCKED</span>
+          <h3 id="magicPrizeName"></h3>
+          <p id="magicPrizeMessage"></p>
+          <span class="magic-result-note">A little virtual gift, just for fun ♡</span>
+        </div>
+
+        <div class="magic-actions">
+          <button class="magic-action-btn magic-primary" id="magicOpenButton">
+            🎁 Open My Gift
+          </button>
+          <button class="magic-action-btn magic-secondary" id="magicAgainButton" hidden>
+            ↻ Open Another Gift
+          </button>
+        </div>
+      </div>
+    `);
+
+    const box = $("#magicBox", modalBackdrop);
+    const stage = $("#magicBoxStage", modalBackdrop);
+    const openButton = $("#magicOpenButton", modalBackdrop);
+    const againButton = $("#magicAgainButton", modalBackdrop);
+    const status = $("#magicStatus", modalBackdrop);
+    const result = $("#magicPrizeResult", modalBackdrop);
+    const prizeEmoji = $("#magicPrizeEmoji", modalBackdrop);
+    const prizeName = $("#magicPrizeName", modalBackdrop);
+    const prizeMessage = $("#magicPrizeMessage", modalBackdrop);
+
+    let opened = false;
+
+    function openGift() {
+      if (opened) return;
+      opened = true;
+
+      openButton.disabled = true;
+      status.textContent = "Shaking your mystery gift...";
+
+      playGameSound("shake");
+      stage.classList.add("is-shaking");
+
+      setTimeout(() => {
+        if (!modalBackdrop) return;
+
+        stage.classList.remove("is-shaking");
+        stage.classList.add("is-opening");
+        status.textContent = "Wait... something magical is happening!";
+
+        playGameSound("open");
+
+        const prize = randomItem(prizes);
+
+        setTimeout(() => {
+          if (!modalBackdrop) return;
+
+          prizeEmoji.textContent = prize.emoji;
+          prizeName.textContent = prize.name;
+          prizeMessage.textContent = prize.message;
+
+          stage.classList.add("is-revealed");
+          result.hidden = false;
+          status.textContent = "SURPRISE! YOU GOT A GIFT!";
+
+          playGameSound(prize.type === "heart" ? "heart" : "win");
+          createConfetti(stage);
+
+          openButton.hidden = true;
+          againButton.hidden = false;
+        }, 850);
+      }, 850);
+    }
+
+    openButton.addEventListener("click", openGift);
+
+    againButton.addEventListener("click", () => {
+      opened = false;
+      stage.classList.remove("is-opening", "is-revealed", "is-shaking");
+      result.hidden = true;
+      againButton.hidden = true;
+      openButton.hidden = false;
+      openButton.disabled = false;
+      status.textContent = "A new surprise is waiting...";
+      prizeEmoji.textContent = "🎁";
+      openGift();
+    });
+  }
+
+  /* -----------------------------------------------------
+     LUCKY SPIN WHEEL
+  ----------------------------------------------------- */
+
+  function showLuckySpin() {
+    const wheelPrizes = [
+      { emoji: "📱", name: "IPHONE!", message: "TAKE IT! Your dream phone!" },
+      { emoji: "💎", name: "DIAMOND RING!", message: "A little sparkle for you." },
+      { emoji: "🧸", name: "TEDDY BEAR!", message: "A warm hug just for you." },
+      { emoji: "❤️", name: "YOU WON HIS HEART!", message: "The biggest prize of all." },
+      { emoji: "💐", name: "FLOWERS!", message: "You deserve all the flowers." },
+      { emoji: "👜", name: "DESIGNER BAG!", message: "Style looks good on you." },
+      { emoji: "👑", name: "PRINCESS CROWN!", message: "You are the queen today." },
+      { emoji: "💖", name: "YOU ARE THE PRIZE!", message: "Nothing is better than you." }
+    ];
+
+    const colors = [
+      "#f6a6c1", "#e8b8df", "#f8c9a9", "#d8b5ec",
+      "#f2a8aa", "#f4d5a6", "#e6a8c8", "#cba9e9"
+    ];
+
+    const segment = 360 / wheelPrizes.length;
+
+    const gradient = wheelPrizes.map((prize, index) =>
+      `${colors[index]} ${index * segment}deg ${(index + 1) * segment}deg`
+    ).join(",");
+
+    openModal("Lucky Spin Wheel 🎡", `
+      <div class="lucky-game">
+        <span class="magic-eyebrow">YOUR LUCKY MOMENT</span>
+        <h3>What will you win today?</h3>
+        <p class="lucky-subtitle">Give the wheel a spin and find out!</p>
+
+        <div class="lucky-wheel-wrap">
+          <div class="lucky-pointer">▼</div>
+          <div class="lucky-wheel" id="luckyWheel"
+            style="background:conic-gradient(${gradient})">
+            ${wheelPrizes.map((prize, index) => `
+              <span class="lucky-wheel-label"
+                style="--angle:${index * segment + segment / 2}deg">
+                ${prize.emoji}
+              </span>
+            `).join("")}
+          </div>
+          <div class="lucky-wheel-center">♡</div>
+        </div>
+
+        <p class="lucky-status" id="luckyStatus">
+          Ready? Let the magic begin.
+        </p>
+
+        <div class="lucky-result" id="luckyResult" hidden>
+          <span class="lucky-result-emoji" id="luckyResultEmoji"></span>
+          <span class="magic-result-label">YOU WON</span>
+          <h3 id="luckyResultName"></h3>
+          <p id="luckyResultMessage"></p>
+          <small>A virtual prize for a little fun ♡</small>
+        </div>
+
+        <button class="magic-action-btn magic-primary lucky-spin-button"
+          id="luckySpinButton">
+          🎡 SPIN THE WHEEL
+        </button>
+
+        <button class="magic-action-btn magic-secondary"
+          id="luckyAgainButton" hidden>
+          ↻ SPIN AGAIN
+        </button>
+      </div>
+    `);
+
+    const wheel = $("#luckyWheel", modalBackdrop);
+    const spinButton = $("#luckySpinButton", modalBackdrop);
+    const againButton = $("#luckyAgainButton", modalBackdrop);
+    const status = $("#luckyStatus", modalBackdrop);
+    const result = $("#luckyResult", modalBackdrop);
+
+    let spinning = false;
+    let currentRotation = 0;
+
+    function spinWheel() {
+      if (spinning) return;
+
+      spinning = true;
+      spinButton.disabled = true;
+      againButton.hidden = true;
+      result.hidden = true;
+      status.textContent = "Spinning... good luck!";
+
+      const winningIndex = Math.floor(Math.random() * wheelPrizes.length);
+      const prize = wheelPrizes[winningIndex];
+
+      const targetAngle = 360 - (winningIndex * segment + segment / 2);
+      const extraTurns = 360 * (5 + Math.floor(Math.random() * 3));
+
+      currentRotation += extraTurns + targetAngle -
+        (currentRotation % 360);
+
+      wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+      playGameSound("spin");
+
+      let tickCount = 0;
+      const tickTimer = setInterval(() => {
+        if (!modalBackdrop || !spinning) {
+          clearInterval(tickTimer);
+          return;
+        }
+        playGameSound("tick");
+        tickCount++;
+        if (tickCount > 22) clearInterval(tickTimer);
+      }, 180);
+
+      setTimeout(() => {
+        if (!modalBackdrop) return;
+
+        clearInterval(tickTimer);
+        spinning = false;
+
+        $("#luckyResultEmoji", modalBackdrop).textContent = prize.emoji;
+        $("#luckyResultName", modalBackdrop).textContent = prize.name;
+        $("#luckyResultMessage", modalBackdrop).textContent = prize.message;
+
+        result.hidden = false;
+        status.textContent = "The wheel has chosen your surprise!";
+
+        playGameSound(prize.name.includes("HEART") ? "heart" : "win");
+        createConfetti(result);
+
+        spinButton.hidden = true;
+        againButton.hidden = false;
+      }, 4800);
+    }
+
+    spinButton.addEventListener("click", spinWheel);
+
+    againButton.addEventListener("click", () => {
+      spinButton.hidden = false;
+      spinButton.disabled = false;
+      spinButton.textContent = "🎡 SPIN AGAIN";
+      spinWheel();
+    });
+  }
+
+  /* -----------------------------------------------------
+     CONFETTI EFFECT
+  ----------------------------------------------------- */
+
+  function createConfetti(container) {
+    if (!container) return;
+
+    const layer = document.createElement("div");
+    layer.className = "world-confetti";
+
+    const pieces = ["♡", "✦", "✧", "🌸", "💗", "✨"];
+
+    for (let i = 0; i < 28; i++) {
+      const piece = document.createElement("span");
+      piece.textContent = randomItem(pieces);
+      piece.style.left = Math.random() * 100 + "%";
+      piece.style.animationDelay = Math.random() * 0.7 + "s";
+      piece.style.setProperty("--fall-x", (Math.random() * 120 - 60) + "px");
+      layer.appendChild(piece);
+    }
+
+    container.appendChild(layer);
+
+    setTimeout(() => layer.remove(), 3000);
+  }
+
+  /* -----------------------------------------------------
+     SPECIAL TOOLS
+  ----------------------------------------------------- */
+
   function runSpecialTool(toolId) {
     switch (toolId) {
+      case "magicbox":
+        showMagicBox();
+        break;
+
+      case "luckyspin":
+        showLuckySpin();
+        break;
+
       case "stylequiz":
         openModal("Discover Your Style ♡", `
           <p>Choose the style that feels most like you.</p>
@@ -692,52 +1183,16 @@
       case "challenge":
       case "randomchallenge":
       case "randomtask":
-        openModal("Your Little Challenge 🌟", `
-          <div class="world-surprise-message">
-            ${escapeHTML(randomItem(challenges))}
-          </div>
-          <button class="world-feature-submit" id="newChallenge">
-            Give me another one ♡
-          </button>
-        `);
-
-        $("#newChallenge", modalBackdrop).addEventListener("click", () => {
-          $(".world-surprise-message", modalBackdrop).textContent = randomItem(challenges);
-          playSound("surprise");
-        });
+        showChallenge();
         break;
 
       case "compliment":
-        openModal("A Little Compliment 🌸", `
-          <div class="world-surprise-message">
-            ${escapeHTML(randomItem(compliments))}
-          </div>
-          <button class="world-feature-submit" id="anotherCompliment">
-            Another compliment ♡
-          </button>
-        `);
-
-        $("#anotherCompliment", modalBackdrop).addEventListener("click", () => {
-          $(".world-surprise-message", modalBackdrop).textContent = randomItem(compliments);
-          playSound("surprise");
-        });
+        showCompliment();
         break;
 
       case "mystery":
       case "surprisebox":
-        openModal("Your Mystery Surprise 🎁", `
-          <div class="world-surprise-message">
-            ${escapeHTML(randomItem(mysteryMessages))}
-          </div>
-          <button class="world-feature-submit" id="openAgain">
-            Open another ♡
-          </button>
-        `);
-
-        $("#openAgain", modalBackdrop).addEventListener("click", () => {
-          $(".world-surprise-message", modalBackdrop).textContent = randomItem(mysteryMessages);
-          playSound("surprise");
-        });
+        showMysteryMessage();
         break;
 
       case "compatibility":
@@ -833,6 +1288,54 @@
     }
   }
 
+  function showCompliment() {
+    openModal("A Little Compliment 🌸", `
+      <div class="world-surprise-message compliment-message">
+        ${escapeHTML(randomItem(compliments))}
+      </div>
+      <button class="world-feature-submit" id="anotherCompliment">
+        Another compliment ♡
+      </button>
+    `);
+
+    $("#anotherCompliment", modalBackdrop).addEventListener("click", () => {
+      $(".world-surprise-message", modalBackdrop).textContent = randomItem(compliments);
+      playGameSound("sparkle");
+    });
+  }
+
+  function showMysteryMessage() {
+    openModal("Your Mystery Message 💌", `
+      <div class="world-surprise-message">
+        ${escapeHTML(randomItem(mysteryMessages))}
+      </div>
+      <button class="world-feature-submit" id="openAgain">
+        Open another message ♡
+      </button>
+    `);
+
+    $("#openAgain", modalBackdrop).addEventListener("click", () => {
+      $(".world-surprise-message", modalBackdrop).textContent = randomItem(mysteryMessages);
+      playGameSound("sparkle");
+    });
+  }
+
+  function showChallenge() {
+    openModal("Your Little Challenge 🌟", `
+      <div class="world-surprise-message">
+        ${escapeHTML(randomItem(challenges))}
+      </div>
+      <button class="world-feature-submit" id="newChallenge">
+        Give me another one ♡
+      </button>
+    `);
+
+    $("#newChallenge", modalBackdrop).addEventListener("click", () => {
+      $(".world-surprise-message", modalBackdrop).textContent = randomItem(challenges);
+      playGameSound("sparkle");
+    });
+  }
+
   /* -----------------------------------------------------
      MINI GAMES
   ----------------------------------------------------- */
@@ -911,6 +1414,7 @@
       result.textContent = "";
       finished = false;
       waiting = true;
+      startedAt = 0;
       area.textContent = "Wait for green...";
       area.classList.remove("is-ready");
       message.textContent = "Don't click too early!";
@@ -1172,6 +1676,11 @@
     });
   }
 
+  /* -----------------------------------------------------
+     RENDER ALL SECTIONS
+     Surprise features stay inside .surprise-world
+  ----------------------------------------------------- */
+
   function renderAll() {
     const destinations = {
       fashion: "#fashionExtras",
@@ -1187,15 +1696,21 @@
       if (container) renderGroup(group, container);
     });
 
-    const surprise = $("#surprise");
-    if (surprise && !$("#surpriseExtras", surprise)) {
-      const extra = document.createElement("div");
-      extra.id = "surpriseExtras";
-      surprise.appendChild(extra);
+    const surpriseSection = $("#surprise");
+    if (!surpriseSection) return;
+
+    const surpriseWorld = $(".surprise-world", surpriseSection);
+    if (!surpriseWorld) return;
+
+    let surpriseContainer = $("#surpriseExtras", surpriseWorld);
+
+    if (!surpriseContainer) {
+      surpriseContainer = document.createElement("div");
+      surpriseContainer.id = "surpriseExtras";
+      surpriseWorld.appendChild(surpriseContainer);
     }
 
-    const surpriseContainer = $("#surpriseExtras");
-    if (surpriseContainer) renderGroup("surprise", surpriseContainer);
+    renderGroup("surprise", surpriseContainer);
   }
 
   /* -----------------------------------------------------
@@ -1260,7 +1775,8 @@
       render: renderAll,
       addItem,
       getData: () => readData(),
-      closeModal
+      closeModal,
+      playGameSound
     };
 
     console.log("Sharmila's Little World features loaded ♡");

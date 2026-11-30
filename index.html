@@ -2,956 +2,495 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5f7">
 
-<title>Sharmila | My Little World</title>
+  <title>Sharmila | My Little World</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="dynamic.css">
-<link rel="stylesheet" href="play-games.css">
-<link rel="stylesheet" href="appearance.css">
-<link rel="stylesheet" href="world-features.css">
+  <!-- MAIN CSS -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dynamic.css">
+  <link rel="stylesheet" href="play-games.css">
+  <link rel="stylesheet" href="appearance.css">
+  <link rel="stylesheet" href="world-features.css">
 
+  <!-- HEADER AND MOBILE NAVIGATION -->
+  <style>
+    .topbar {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+
+    .nav {
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .nav-link {
+      cursor:pointer;
+    }
+
+    .menu-toggle {
+      display:none;
+      cursor:pointer;
+    }
+
+    @media(max-width:650px) {
+      .topbar {
+        position:relative;
+      }
+
+      .menu-toggle {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+      }
+
+      .nav {
+        display:none;
+        position:absolute;
+        top:calc(100% + 8px);
+        left:0;
+        right:0;
+        z-index:9999;
+        flex-direction:column;
+        align-items:stretch;
+        gap:5px;
+        padding:12px;
+        background:var(--surface,#fff);
+        border:1px solid rgba(220,190,205,.35);
+        border-radius:16px;
+        box-shadow:0 10px 30px rgba(0,0,0,.1);
+        max-height:75dvh;
+        overflow-y:auto;
+        -webkit-overflow-scrolling:touch;
+      }
+
+      .nav.open {
+        display:flex;
+      }
+
+      .nav-link {
+        width:100%;
+        min-height:42px;
+        text-align:left;
+        border-radius:10px;
+      }
+
+      .share-top {
+        margin-left:auto;
+      }
+    }
+
+    @media(min-width:651px) {
+      .nav {
+        display:flex!important;
+      }
+
+      .menu-toggle {
+        display:none!important;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<!-- =====================================
-     HEADER / NAVIGATION
-===================================== -->
+  <!-- HEADER / NAVIGATION -->
+  <header class="topbar">
 
-<header class="topbar">
+    <a class="brand" href="#" data-page="home">
+      SHARMILA<span>.</span>
+      <small>MY LITTLE WORLD</small>
+    </a>
 
-  <a class="brand" href="#" data-page="home">
-    SHARMILA<span>.</span>
-    <small>MY LITTLE WORLD</small>
-  </a>
+    <nav class="nav" id="mainNavigation">
 
-  <nav class="nav">
-
-    <button class="nav-link active" data-page="home" type="button">
-      Home
-    </button>
-
-    <button class="nav-link" data-page="fashion" type="button">
-      Fashion
-    </button>
-
-    <button class="nav-link" data-page="hobbies" type="button">
-      Hobbies
-    </button>
-
-    <button class="nav-link" data-page="dreams" type="button">
-      Dreams
-    </button>
-
-    <button class="nav-link" data-page="moments" type="button">
-      Moments
-    </button>
-
-    <button class="nav-link" data-page="dating" type="button">
-      Dating
-    </button>
-
-    <button class="nav-link" data-page="play" type="button">
-      Play
-    </button>
-
-    <button class="nav-link" data-page="diary" type="button">
-      Diary
-    </button>
-
-    <button class="nav-link" data-page="surprise" type="button">
-      Surprise
-    </button>
-
-    <button class="nav-link" id="navMusicToggle" type="button">
-      ♫ Music
-    </button>
-
-  </nav>
-
-  <button class="share-top" id="openShare" type="button">
-    ♡ Share
-  </button>
-
-  <button
-    class="menu-toggle"
-    id="menuToggle"
-    type="button"
-    aria-label="Open navigation menu"
-    aria-expanded="false"
-  >
-    ☰
-  </button>
-
-</header>
-
-
-<!-- =====================================
-     MAIN CONTENT
-===================================== -->
-
-<main class="shell">
-
-
-<!-- =====================================
-     HOME
-===================================== -->
-
-<section id="home" class="page active">
-
-  <div class="welcome-panel">
-
-    <div class="welcome-copy">
-
-      <p class="eyebrow">
-        A LITTLE SPACE JUST FOR YOU
-      </p>
-
-      <h1>
-        Hello, Sharmila <span>♡</span>
-      </h1>
-
-      <p class="lead">
-        Your world, your style, your story.
-        Explore the little things that make you, you.
-      </p>
-
-      <button class="primary-btn" data-go="fashion" type="button">
-        Explore your world ↗
+      <button class="nav-link active" data-page="home" type="button">
+        Home
       </button>
 
-      <p class="made">
-        Made with love & creativity · BY GANESH ♡
-      </p>
-
-    </div>
-
-    <div class="welcome-art">
-
-      <div class="art-circle">✿</div>
-
-      <span class="spark s1">✧</span>
-      <span class="spark s2">♡</span>
-      <span class="spark s3">✦</span>
-
-      <p>
-        your little<br>
-        <em>universe</em>
-      </p>
-
-    </div>
-
-  </div>
-
-
-  <div class="section-heading">
-
-    <div>
-      <p class="eyebrow">
-        DISCOVER SOMETHING NEW
-      </p>
-
-      <h2>Explore your world</h2>
-    </div>
-
-    <span class="muted">
-      Choose a space to begin
-    </span>
-
-  </div>
-
-
-  <div class="feature-grid">
-
-    <button class="feature-card" data-go="fashion" type="button">
-      <span class="feature-icon">👗</span>
-      <span class="feature-title">Fashion Studio</span>
-      <span class="feature-desc">Find your personal style</span>
-      <span class="card-arrow">↗</span>
-    </button>
-
-    <button class="feature-card" data-go="hobbies" type="button">
-      <span class="feature-icon">🎨</span>
-      <span class="feature-title">Hobbies & Interests</span>
-      <span class="feature-desc">Discover what you love</span>
-      <span class="card-arrow">↗</span>
-    </button>
-
-    <button class="feature-card" data-go="dreams" type="button">
-      <span class="feature-icon">🌷</span>
-      <span class="feature-title">Dreams & Future</span>
-      <span class="feature-desc">Imagine your dream life</span>
-      <span class="card-arrow">↗</span>
-    </button>
-
-    <button class="feature-card" data-go="moments" type="button">
-      <span class="feature-icon">📸</span>
-      <span class="feature-title">Special Moments</span>
-      <span class="feature-desc">Keep your memories close</span>
-      <span class="card-arrow">↗</span>
-    </button>
-
-    <button class="feature-card" data-go="dating" type="button">
-      <span class="feature-icon">💗</span>
-      <span class="feature-title">Dating & Love</span>
-      <span class="feature-desc">Plan your perfect date</span>
-      <span class="card-arrow">↗</span>
-    </button>
-
-    <button class="feature-card" data-go="play" type="button">
-      <span class="feature-icon">✨</span>
-      <span class="feature-title">Play & Discover</span>
-      <span class="feature-desc">Quizzes and fun choices</span>
-      <span class="card-arrow">↗</span>
-    </button>
-
-    <button class="feature-card" data-go="diary" type="button">
-      <span class="feature-icon">📖</span>
-      <span class="feature-title">My Little Diary</span>
-      <span class="feature-desc">Your private thoughts</span>
-      <span class="card-arrow">↗</span>
-    </button>
-
-    <button class="feature-card surprise-card" data-go="surprise" type="button">
-      <span class="feature-icon">🎁</span>
-      <span class="feature-title">Surprise Box</span>
-      <span class="feature-desc">Open a little surprise</span>
-      <span class="card-arrow">↗</span>
-    </button>
-
-  </div>
-
-
-  <div class="daily-note">
-
-    <span class="note-icon">♡</span>
-
-    <div>
-      <p class="eyebrow">
-        A LITTLE REMINDER
-      </p>
-
-      <strong>
-        You don't have to be anyone else. Your own story is beautiful.
-      </strong>
-    </div>
-
-  </div>
-
-</section>
-
-
-<!-- =====================================
-     FASHION
-===================================== -->
-
-<section id="fashion" class="page">
-
-  <button class="back-btn" data-go="home" type="button">
-    ← Back to Home
-  </button>
-
-  <div class="page-hero">
-
-    <p class="eyebrow">
-      01 · YOUR PERSONAL STYLE
-    </p>
-
-    <h1>
-      Fashion Studio <span>✿</span>
-    </h1>
-
-    <p>
-      Let's find the style that feels most like you.
-    </p>
-
-  </div>
-
-
-  <div class="form-card">
-
-    <h2>Build your fashion identity</h2>
-
-    <p class="muted">
-      Choose up to 4 options in each category.
-    </p>
-
-    <div id="fashionFields" class="field-grid"></div>
-
-    <div class="form-actions">
-
-      <button class="primary-btn" data-result="fashion" type="button">
-        Generate my style ✨
+      <button class="nav-link" data-page="fashion" type="button">
+        Fashion
       </button>
 
-      <button class="text-btn" data-reset="fashion" type="button">
-        Reset choices
+      <button class="nav-link" data-page="hobbies" type="button">
+        Hobbies
       </button>
 
-    </div>
-
-    <div id="fashionResult" class="result-box hidden"></div>
-
-    <label class="share-choice">
-      <input type="checkbox" data-share="fashion">
-      I want to share this result with Ganesh
-    </label>
-
-  </div>
-
-  <div id="fashionExtras"></div>
-
-</section>
-
-
-<!-- =====================================
-     HOBBIES
-===================================== -->
-
-<section id="hobbies" class="page">
-
-  <button class="back-btn" data-go="home" type="button">
-    ← Back to Home
-  </button>
-
-  <div class="page-hero">
-
-    <p class="eyebrow">
-      02 · THINGS THAT MAKE YOU HAPPY
-    </p>
-
-    <h1>
-      Hobbies & Interests <span>♡</span>
-    </h1>
-
-    <p>
-      Pick the little things you enjoy or want to try.
-    </p>
-
-  </div>
-
-
-  <div class="form-card">
-
-    <h2>What are you into?</h2>
-
-    <p class="muted">
-      Choose up to 4 options in each category.
-    </p>
-
-    <div id="hobbiesFields" class="field-grid"></div>
-
-    <div class="form-actions">
-
-      <button class="primary-btn" data-result="hobbies" type="button">
-        Show my interests ✨
+      <button class="nav-link" data-page="dreams" type="button">
+        Dreams
       </button>
 
-      <button class="text-btn" data-reset="hobbies" type="button">
-        Reset choices
+      <button class="nav-link" data-page="moments" type="button">
+        Moments
       </button>
 
-    </div>
-
-    <div id="hobbiesResult" class="result-box hidden"></div>
-
-    <label class="share-choice">
-      <input type="checkbox" data-share="hobbies">
-      I want to share this result with Ganesh
-    </label>
-
-  </div>
-
-  <div id="hobbiesExtras"></div>
-
-</section>
-
-
-<!-- =====================================
-     DREAMS
-===================================== -->
-
-<section id="dreams" class="page">
-
-  <button class="back-btn" data-go="home" type="button">
-    ← Back to Home
-  </button>
-
-  <div class="page-hero">
-
-    <p class="eyebrow">
-      03 · YOUR FUTURE, YOUR WAY
-    </p>
-
-    <h1>
-      Dreams & Future <span>🌷</span>
-    </h1>
-
-    <p>
-      There is no right-sized dream. Make a little space for yours.
-    </p>
-
-  </div>
-
-
-  <div class="form-card">
-
-    <h2>Create your dream board</h2>
-
-    <p class="muted">
-      Choose up to 4 options in each category.
-    </p>
-
-    <div id="dreamsFields" class="field-grid"></div>
-
-    <div class="form-actions">
-
-      <button class="primary-btn" data-result="dreams" type="button">
-        Create my dream board ✨
+      <button class="nav-link" data-page="dating" type="button">
+        Dating
       </button>
 
-      <button class="text-btn" data-reset="dreams" type="button">
-        Reset choices
+      <button class="nav-link" data-page="play" type="button">
+        Play
       </button>
 
-    </div>
-
-    <div id="dreamsResult" class="result-box hidden"></div>
-
-    <label class="share-choice">
-      <input type="checkbox" data-share="dreams">
-      I want to share this result with Ganesh
-    </label>
-
-  </div>
-
-  <div id="dreamsExtras"></div>
-
-</section>
-
-
-<!-- =====================================
-     MOMENTS
-===================================== -->
-
-<section id="moments" class="page">
-
-  <button class="back-btn" data-go="home" type="button">
-    ← Back to Home
-  </button>
-
-  <div class="page-hero">
-
-    <p class="eyebrow">
-      04 · LITTLE THINGS WORTH KEEPING
-    </p>
-
-    <h1>
-      Special Moments <span>📸</span>
-    </h1>
-
-    <p>
-      Save a memory or a date you never want to forget.
-    </p>
-
-  </div>
-
-
-  <div class="form-card">
-
-    <h2>Your memory scrapbook</h2>
-
-    <label>
-      Memory title
-
-      <input
-        id="memoryTitle"
-        type="text"
-        placeholder="A day I want to remember"
-      >
-    </label>
-
-    <label>
-      Memory date
-
-      <input
-        id="memoryDate"
-        type="date"
-      >
-    </label>
-
-    <label>
-      Why is it special?
-
-      <textarea
-        id="memoryText"
-        rows="3"
-        placeholder="Write a little about this memory..."
-      ></textarea>
-    </label>
-
-    <div class="form-actions">
-
-      <button class="primary-btn" id="saveMemory" type="button">
-        ＋ Save this memory
+      <button class="nav-link" data-page="diary" type="button">
+        Diary
       </button>
 
-    </div>
+      <button class="nav-link" data-page="surprise" type="button">
+        Surprise
+      </button>
 
-    <div id="memoryList" class="memory-list"></div>
+      <button class="nav-link" id="navMusicToggle" type="button">
+        ♫ Music
+      </button>
 
-    <label class="share-choice">
-      <input type="checkbox" data-share="moments">
-      I want to share my saved memories with Ganesh
-    </label>
+      <!-- LOGOUT IS ADDED LAST BY floating-controls.js -->
 
-  </div>
+    </nav>
 
-  <div id="momentsExtras"></div>
+    <button class="share-top" id="openShare" type="button">
+      ♡ Share
+    </button>
 
-</section>
+    <button
+      class="menu-toggle"
+      id="menuToggle"
+      type="button"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="mainNavigation"
+    >
+      ☰
+    </button>
 
-
-<!-- =====================================
-     DATING
-===================================== -->
-
-<section id="dating" class="page">
-
-  <button class="back-btn" data-go="home" type="button">
-    ← Back to Home
-  </button>
-
-  <div class="page-hero">
-
-    <p class="eyebrow">
-      05 · YOUR KIND OF CONNECTION
-    </p>
-
-    <h1>
-      Dating & Love <span>💗</span>
-    </h1>
-
-    <p>
-      Plan a date that feels special to you.
-    </p>
-
-  </div>
+  </header>
 
 
-  <div class="form-card">
+  <!-- MAIN CONTENT -->
+  <main>
 
-    <h2>Plan your perfect date</h2>
+    <!-- HOME -->
+    <section class="page active" id="home" data-page-section="home">
 
-    <p class="muted">
-      Choose a date, time and the kind of experience you would enjoy.
-    </p>
+      <div class="welcome-panel">
+
+        <p class="eyebrow">WELCOME TO MY WORLD</p>
+
+        <h1>Sharmila's Little World ♡</h1>
+
+        <p>
+          A little place filled with fashion, dreams, memories,
+          happiness and everything that makes me smile.
+        </p>
+
+        <button class="primary-btn" data-page="fashion" type="button">
+          Explore My World ♡
+        </button>
+
+      </div>
+
+      <div class="feature-grid">
+
+        <button class="feature-card" data-page="fashion" type="button">
+          <span>👗</span>
+          <h3>Fashion</h3>
+          <p>My style and outfits</p>
+        </button>
+
+        <button class="feature-card" data-page="hobbies" type="button">
+          <span>🌷</span>
+          <h3>Hobbies</h3>
+          <p>Things I love doing</p>
+        </button>
+
+        <button class="feature-card" data-page="dreams" type="button">
+          <span>✨</span>
+          <h3>Dreams</h3>
+          <p>My future and wishes</p>
+        </button>
+
+        <button class="feature-card" data-page="moments" type="button">
+          <span>📸</span>
+          <h3>Moments</h3>
+          <p>My beautiful memories</p>
+        </button>
+
+        <button class="feature-card" data-page="dating" type="button">
+          <span>💕</span>
+          <h3>Dating</h3>
+          <p>Little romantic plans</p>
+        </button>
+
+        <button class="feature-card" data-page="play" type="button">
+          <span>🎮</span>
+          <h3>Play</h3>
+          <p>Fun games and activities</p>
+        </button>
+
+      </div>
+
+    </section>
 
 
-    <div class="date-planner">
+    <!-- FASHION -->
+    <section class="page" id="fashion" data-page-section="fashion">
 
-      <div class="date-planner-heading">
+      <div class="section-heading">
+        <p class="eyebrow">MY STYLE</p>
+        <h2>Fashion Closet 👗</h2>
+        <p>My outfits, favourite looks and fashion inspiration.</p>
+      </div>
 
-        <span>🌸</span>
+      <div id="fashionFields"></div>
+      <div id="fashionResult"></div>
+      <div id="fashionExtras"></div>
 
-        <div>
-          <strong>Your date plan</strong>
-          <small>Pick a day for something lovely</small>
+    </section>
+
+
+    <!-- HOBBIES -->
+    <section class="page" id="hobbies" data-page-section="hobbies">
+
+      <div class="section-heading">
+        <p class="eyebrow">MY FREE TIME</p>
+        <h2>Things I Love 🌷</h2>
+        <p>All the little things that make me happy.</p>
+      </div>
+
+      <div id="hobbiesFields"></div>
+      <div id="hobbiesResult"></div>
+      <div id="hobbiesExtras"></div>
+
+    </section>
+
+
+    <!-- DREAMS -->
+    <section class="page" id="dreams" data-page-section="dreams">
+
+      <div class="section-heading">
+        <p class="eyebrow">MY FUTURE</p>
+        <h2>My Dreams ✨</h2>
+        <p>Big dreams, little wishes and beautiful plans.</p>
+      </div>
+
+      <div id="dreamsFields"></div>
+      <div id="dreamsResult"></div>
+      <div id="dreamsExtras"></div>
+
+    </section>
+
+
+    <!-- MOMENTS -->
+    <section class="page" id="moments" data-page-section="moments">
+
+      <div class="section-heading">
+        <p class="eyebrow">MY MEMORIES</p>
+        <h2>Beautiful Moments 📸</h2>
+        <p>Little memories I want to keep forever.</p>
+      </div>
+
+      <div class="memory-form">
+
+        <input
+          type="text"
+          id="memoryTitle"
+          placeholder="Memory title"
+        >
+
+        <input
+          type="date"
+          id="memoryDate"
+        >
+
+        <textarea
+          id="memoryText"
+          placeholder="Write about this memory..."
+        ></textarea>
+
+        <button id="saveMemory" type="button">
+          Save Memory ♡
+        </button>
+
+      </div>
+
+      <div id="memoryList"></div>
+      <div id="momentsExtras"></div>
+
+    </section>
+
+
+    <!-- DATING -->
+    <section class="page" id="dating" data-page-section="dating">
+
+      <div class="section-heading">
+        <p class="eyebrow">LITTLE LOVE PLANS</p>
+        <h2>Dating Corner 💕</h2>
+        <p>Sweet plans and special moments.</p>
+      </div>
+
+      <div class="date-planner">
+
+        <input
+          type="text"
+          id="datePlan"
+          placeholder="What should we do?"
+        >
+
+        <input
+          type="datetime-local"
+          id="dateTime"
+        >
+
+        <input
+          type="text"
+          id="datePlace"
+          placeholder="Where should we go?"
+        >
+
+      </div>
+
+      <div id="datingFields"></div>
+      <div id="datingResult"></div>
+      <div id="datingExtras"></div>
+
+    </section>
+
+
+    <!-- PLAY -->
+    <section class="page" id="play" data-page-section="play">
+
+      <div class="section-heading">
+        <p class="eyebrow">LET'S HAVE FUN</p>
+        <h2>Play Time 🎮</h2>
+        <p>A little fun makes every day better.</p>
+      </div>
+
+      <div id="playFields"></div>
+      <div id="playResult"></div>
+      <div id="playExtras"></div>
+
+    </section>
+
+
+    <!-- DIARY -->
+    <section class="page" id="diary" data-page-section="diary">
+
+      <div class="section-heading">
+        <p class="eyebrow">MY PRIVATE SPACE</p>
+        <h2>My Little Diary 📖</h2>
+        <p>Write your thoughts, feelings and daily memories.</p>
+      </div>
+
+      <div class="diary-box">
+
+        <div class="mood-selector">
+
+          <button type="button" class="mood-btn" data-mood="Happy">
+            😊 Happy
+          </button>
+
+          <button type="button" class="mood-btn" data-mood="Love">
+            💕 Love
+          </button>
+
+          <button type="button" class="mood-btn" data-mood="Sad">
+            🥺 Sad
+          </button>
+
+          <button type="button" class="mood-btn" data-mood="Excited">
+            ✨ Excited
+          </button>
+
         </div>
 
-      </div>
+        <textarea
+          id="diaryText"
+          placeholder="Dear Diary..."
+        ></textarea>
 
-
-      <div class="input-row">
-
-        <label>
-          Choose date
-
-          <input
-            id="datePlan"
-            type="date"
-          >
-        </label>
-
-        <label>
-          Choose time
-
-          <input
-            id="dateTime"
-            type="time"
-          >
-        </label>
+        <button id="saveDiary" type="button">
+          Save My Diary ♡
+        </button>
 
       </div>
 
+      <div id="diaryList"></div>
 
-      <label>
-        Where would you like to go?
-
-        <select id="datePlace">
-
-          <option value="">Choose a place</option>
-          <option>Cute cafe</option>
-          <option>Romantic dinner</option>
-          <option>Picnic in a park</option>
-          <option>Beach or sunset walk</option>
-          <option>Movie night</option>
-          <option>Amusement park</option>
-          <option>Shopping and dessert</option>
-          <option>Surprise destination</option>
-
-        </select>
-
-      </label>
-
-    </div>
+    </section>
 
 
-    <h2 class="subheading">
-      Your date preferences
-    </h2>
+    <!-- SURPRISE -->
+    <section class="page" id="surprise" data-page-section="surprise">
 
-    <div id="datingFields" class="field-grid"></div>
+      <div class="surprise-world">
 
-    <div class="form-actions">
+        <!-- SURPRISE FEATURES FROM world-features.js -->
+        <div id="surpriseExtras"></div>
 
-      <button class="primary-btn" data-result="dating" type="button">
-        Create my date plan 💗
+      </div>
+
+    </section>
+
+
+    <!-- SHARE -->
+    <section class="page" id="share" data-page-section="share">
+
+      <div class="section-heading">
+        <p class="eyebrow">SHARE THE LOVE</p>
+        <h2>Share My Little World ♡</h2>
+      </div>
+
+      <div id="sharePreview"></div>
+
+      <button id="prepareShare" type="button">
+        Prepare Share
       </button>
 
-      <button class="text-btn" data-reset="dating" type="button">
-        Reset choices
-      </button>
-
-    </div>
-
-    <div id="datingResult" class="result-box hidden"></div>
-
-    <label class="share-choice">
-      <input type="checkbox" data-share="dating">
-      I want to share this result with Ganesh
-    </label>
-
-  </div>
-
-  <div id="datingExtras"></div>
-
-</section>
-
-
-<!-- =====================================
-     PLAY
-===================================== -->
-
-<section id="play" class="page">
-
-  <button class="back-btn" data-go="home" type="button">
-    ← Back to Home
-  </button>
-
-  <div class="page-hero">
-
-    <p class="eyebrow">
-      06 · JUST FOR FUN
-    </p>
-
-    <h1>
-      Play & Discover <span>✨</span>
-    </h1>
-
-    <p>
-      Quick choices and a tiny peek at your personality.
-    </p>
-
-  </div>
-
-
-  <div class="form-card">
-
-    <h2>This or That?</h2>
-
-    <p class="muted">
-      Choose one from each pair.
-    </p>
-
-    <div id="playFields" class="field-grid"></div>
-
-    <div class="form-actions">
-
-      <button class="primary-btn" data-result="play" type="button">
-        Reveal my vibe ✨
-      </button>
-
-      <button class="text-btn" data-reset="play" type="button">
-        Start again
-      </button>
-
-    </div>
-
-    <div id="playResult" class="result-box hidden"></div>
-
-    <label class="share-choice">
-      <input type="checkbox" data-share="play">
-      I want to share my quiz result with Ganesh
-    </label>
-
-  </div>
-
-  <div id="playExtras"></div>
-
-</section>
-
-
-<!-- =====================================
-     DIARY
-===================================== -->
-
-<section id="diary" class="page">
-
-  <button class="back-btn" data-go="home" type="button">
-    ← Back to Home
-  </button>
-
-  <div class="page-hero">
-
-    <p class="eyebrow">
-      07 · JUST BETWEEN YOU AND YOURSELF
-    </p>
-
-    <h1>
-      My Little Diary <span>📖</span>
-    </h1>
-
-    <p>
-      A private corner for your thoughts. This diary is not shared.
-    </p>
-
-  </div>
-
-
-  <div class="form-card">
-
-    <h2>How are you feeling today?</h2>
-
-    <div class="mood-row">
-
-      <button class="mood" data-mood="Happy" type="button">
-        😊<span>Happy</span>
-      </button>
-
-      <button class="mood" data-mood="Calm" type="button">
-        🌿<span>Calm</span>
-      </button>
-
-      <button class="mood" data-mood="Tired" type="button">
-        😴<span>Tired</span>
-      </button>
-
-      <button class="mood" data-mood="Sad" type="button">
-        🌧️<span>Sad</span>
-      </button>
-
-      <button class="mood" data-mood="Excited" type="button">
-        🥰<span>Excited</span>
-      </button>
-
-    </div>
-
-
-    <label>
-      Your private note
-
-      <textarea
-        id="diaryText"
-        rows="5"
-        placeholder="Write whatever is on your mind..."
-      ></textarea>
-    </label>
-
-
-    <div class="form-actions">
-
-      <button class="primary-btn" id="saveDiary" type="button">
-        Save privately ♡
-      </button>
-
-    </div>
-
-
-    <p class="privacy-note">
-      🔒 Diary entries stay on this browser and are never included in sharing.
-    </p>
-
-    <div id="diaryList" class="memory-list"></div>
-
-  </div>
-
-</section>
-
-
-<!-- =====================================
-     SURPRISE BOX
-===================================== -->
-
-<section id="surprise" class="page">
-
-  <button class="back-btn" data-go="home" type="button">
-    ← Back to Home
-  </button>
-
-  <div class="page-hero">
-
-    <p class="eyebrow">
-      08 · A LITTLE MAGIC
-    </p>
-
-    <h1>
-      Surprise Box <span>🎁</span>
-    </h1>
-
-    <p>
-      Some days need a little sparkle. Open a box and see what you find.
-    </p>
-
-  </div>
-
-
-  <div class="surprise-wrap">
-
-    <div class="surprise-box" id="surpriseBox">
-      🎁
-    </div>
-
-    <h2 id="surpriseTitle">
-      A little surprise is waiting...
-    </h2>
-
-    <p id="surpriseMessage">
-      Take a breath, pick a box and let the moment surprise you.
-    </p>
-
-    <div class="surprise-options">
-
-      <button class="surprise-choice" data-surprise="0" type="button">
-        🌸 Open box one
-      </button>
-
-      <button class="surprise-choice" data-surprise="1" type="button">
-        💌 Open box two
-      </button>
-
-      <button class="surprise-choice" data-surprise="2" type="button">
-        ⭐ Open box three
-      </button>
-
-    </div>
-
-  </div>
-
-</section>
-
-
-<!-- =====================================
-     SHARE
-===================================== -->
-
-<section id="share" class="page">
-
-  <button class="back-btn" data-go="home" type="button">
-    ← Back to Home
-  </button>
-
-  <div class="page-hero">
-
-    <p class="eyebrow">
-      YOUR CHOICE, ALWAYS
-    </p>
-
-    <h1>
-      Share with Ganesh <span>♡</span>
-    </h1>
-
-    <p>
-      Only the results you choose to share are included.
-    </p>
-
-  </div>
-
-
-  <div class="form-card">
-
-    <h2>Your sharing preview</h2>
-
-    <p class="muted">
-      Your diary is always excluded.
-    </p>
-
-    <div id="sharePreview" class="share-preview"></div>
-
-    <div class="form-actions">
-
-      <button class="primary-btn" id="prepareShare" type="button">
-        Prepare selected answers
-      </button>
-
-    </div>
-
-    <div id="shareStatus" class="result-box hidden"></div>
-
-    <p class="privacy-note">
-      This local demo prepares a file on this device.
-      Online sharing between devices requires a secure database later.
-    </p>
-
-  </div>
-
-</section>
-
-
-</main>
-
-
-<!-- =====================================
-     FOOTER
-===================================== -->
-
-<footer>
-  MADE WITH LOVE & CREATIVITY <span>♡</span> BY GANESH
-</footer>
-
-
-<!-- =====================================
-     JAVASCRIPT FILES
-     KEEP THIS ORDER
-===================================== -->
-
-<script src="script.js"></script>
-<script src="dynamic.js"></script>
-<script src="chat.js"></script>
-<script src="reminder.js"></script>
-<script src="floating-controls.js"></script>
-<script src="report.js"></script>
-<script src="tab-share.js"></script>
-<script src="access-lock.js"></script>
-
-<!-- MINI GAMES -->
-<script src="play-games.js"></script>
-
-<!-- ADDITIONAL FEATURES -->
-<script src="appearance.js"></script>
-<script src="world-features.js"></script>
-<script src="fashion-preview.js"></script>
-<script src="diary-mood-theme.js"></script>
-<script src="dream-man.js"></script>
-<script src="dream-man-sound.js"></script>
+      <p id="shareStatus"></p>
+
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+
+    <p>Made with ♡ for Sharmila</p>
+    <small>Sharmila's Little World</small>
+
+  </footer>
+
+
+  <!-- JAVASCRIPT FILES -->
+  <script src="script.js"></script>
+  <script src="dynamic.js"></script>
+  <script src="chat.js"></script>
+  <script src="social-logos.js"></script>
+  <script src="reminder.js"></script>
+  <script src="floating-controls.js"></script>
+  <script src="report.js"></script>
+  <script src="tab-share.js"></script>
+  <script src="access-lock.js"></script>
+  <script src="play-games.js"></script>
+  <script src="appearance.js"></script>
+  <script src="world-features.js"></script>
+  <script src="fashion-preview.js"></script>
+  <script src="diary-mood-theme.js"></script>
+  <script src="dream-man.js"></script>
+  <script src="dream-man-sound.js"></script>
 
 </body>
 </html>
