@@ -136,7 +136,7 @@
     // Browser notification permission toggle. Actual reminders remain controlled below.
     const notificationToggle = $("#menuNotificationsToggle");
     if (notificationToggle) {
-      notificationToggle.checked = localStorage.getItem("ylw_notifications_enabled") === "true";
+      notificationToggle.checked = localStorage.getItem("ylw_notifications_enabled") !== "false";
       notificationToggle.addEventListener("change", async () => {
         if (notificationToggle.checked && "Notification" in window && Notification.permission === "default") {
           try {
