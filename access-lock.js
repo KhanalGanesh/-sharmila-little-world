@@ -1,6 +1,6 @@
 
 /* =====================================
-   SHARMILA'S LITTLE WORLD
+   YOUR'S LITTLE WORLD
    SHARED ACCESS KEY LOCK
    SETTINGS LOGOUT ONLY ♡
 ===================================== */
@@ -8,8 +8,8 @@
 (() => {
   "use strict";
 
-  const ACCESS_KEY = "SHARMILA123";
-  const SESSION_KEY = "sharmila_access_granted";
+  const ACCESS_KEY = "YOUR123";
+  const SESSION_KEY = "YOUR_access_granted";
 
   function createLock() {
     document.body.classList.add("site-locked");
@@ -106,7 +106,7 @@
     overlay.innerHTML = `
       <div class="lock-card">
         <div class="lock-icon">♡</div>
-        <h1>Sharmila's Little World</h1>
+        <h1>YOUR's Little World</h1>
         <p>A private little world. Enter your access key to continue.</p>
 
         <form id="accessForm">
