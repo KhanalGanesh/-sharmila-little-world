@@ -114,51 +114,33 @@
       <small>MY LITTLE WORLD</small>
     </a>
 
-    <nav class="nav" id="mainNavigation">
-
-      <button class="nav-link active" data-page="home" type="button">
-        Home
-      </button>
-
-      <button class="nav-link" data-page="fashion" type="button">
-        Fashion
-      </button>
-
-      <button class="nav-link" data-page="hobbies" type="button">
-        Hobbies
-      </button>
-
-      <button class="nav-link" data-page="dreams" type="button">
-        Dreams
-      </button>
-
-      <button class="nav-link" data-page="moments" type="button">
-        Moments
-      </button>
-
-      <button class="nav-link" data-page="dating" type="button">
-        Dating
-      </button>
-
-      <button class="nav-link" data-page="play" type="button">
-        Play
-      </button>
-
-      <button class="nav-link" data-page="diary" type="button">
-        Diary
-      </button>
-
-      <button class="nav-link" data-page="surprise" type="button">
-        Surprise
-      </button>
-
-      <button class="nav-link" id="navMusicToggle" type="button">
-        ♫ Music
-      </button>
-
-      <!-- LOGOUT IS ADDED LAST BY floating-controls.js -->
-
-    </nav>
+    <nav class="nav" id="mainNavigation" aria-label="Main menu">
+  <div class="menu-nav-grid">
+    <button class="nav-link" data-page="hobbies" type="button">🌷 Hobbies</button>
+    <button class="nav-link" data-page="dreams" type="button">✨ Dreams</button>
+    <button class="nav-link" data-page="diary" type="button">📖 Diary</button>
+    <button class="nav-link" data-page="surprise" type="button">🎁 Surprise</button>
+    <button class="nav-link" data-page="share" type="button">♡ Share</button>
+  </div>
+  <section class="menu-settings" id="menuSettings">
+    <button type="button" id="settingsExpand" aria-expanded="true">⚙ Settings <span>⌄</span></button>
+    <div id="settingsContent">
+      <div class="settings-control-row"><span>Music</span><div id="menuMusicSlot"></div></div>
+      <div class="settings-control-row"><span>Sound effects</span><input id="menuEffectsToggle" type="checkbox" checked></div>
+      <div class="settings-control-row"><span>Theme</span><select id="siteTheme">
+        <option value="romantic-pink">Romantic Pink</option><option value="calm-sage">Calm Sage</option><option value="dreamy-lavender">Dreamy Lavender</option><option value="midnight-dark">Midnight Dark</option><option value="soft-beige">Soft Beige</option><option value="sky-blue">Sky Blue</option>
+      </select></div>
+      <div class="settings-control-row"><span>Sound volume</span><input id="siteVolume" type="range" min="0" max="100" value="25"></div>
+      <div class="settings-control-row"><span>Notifications</span><input id="menuNotificationsToggle" type="checkbox"></div>
+      <div class="settings-control-row"><span>Reminder</span><div id="menuReminderSlot"></div></div>
+      <div class="settings-control-row"><span>Background mode</span><select id="siteBackgroundMode">
+        <option value="visit">Change every visit</option><option value="daily">Change daily</option><option value="fixed">Keep current</option>
+      </select></div>
+      <div class="settings-control-row"><span>Background</span><button type="button" id="homeShuffleBackgroundMenu">↻ Shuffle</button></div>
+    </div>
+  </section>
+  <div id="menuLogoutSlot"><button type="button" id="menuLogoutButton">↪ Logout</button></div>
+</nav>
 
     <button class="share-top" id="openShare" type="button">
       ♡ Share
@@ -465,6 +447,14 @@
   </main>
 
 
+  <nav id="ylwBottomNav" aria-label="Main navigation">
+    <button type="button" data-bottom-page="home"><span class="ylw-icon">⌂</span><span class="ylw-label">Home</span></button>
+    <button type="button" data-bottom-page="fashion"><span class="ylw-icon">♡</span><span class="ylw-label">Fashion</span></button>
+    <button type="button" data-bottom-page="moments"><span class="ylw-icon">▣</span><span class="ylw-label">Moments</span></button>
+    <button type="button" data-bottom-page="dating"><span class="ylw-icon">♥</span><span class="ylw-label">Dating</span></button>
+    <button type="button" data-bottom-page="play"><span class="ylw-icon">▶</span><span class="ylw-label">Play</span></button>
+  </nav>
+
   <!-- FOOTER -->
   <footer class="site-footer">
 
@@ -491,6 +481,7 @@
   <script src="diary-mood-theme.js"></script>
   <script src="dream-man.js"></script>
   <script src="dream-man-sound.js"></script>
+  <script src="menu-settings.js"></script>
 
 </body>
 </html>
