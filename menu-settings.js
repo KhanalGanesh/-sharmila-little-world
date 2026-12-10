@@ -61,11 +61,14 @@
     $$("#ylwBottomNav [data-bottom-page]").forEach(button => {
       button.addEventListener("click", () => {
         const id = button.dataset.bottomPage;
-        const target = $("#" + id);
-        if (!target) return;
-        $$(".page").forEach(page => page.classList.toggle("active", page.id === id));
+        if (!$("#" + id)) return;
+        if (typeof window.navigate === "function") {
+          window.navigate(id);
+        } else {
+          $(".page").forEach(page => page.classList.toggle("active", page.id === id));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         updateBottomNavigation();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
