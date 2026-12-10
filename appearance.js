@@ -550,7 +550,6 @@
 
     const settingsContent = buildSettingsContent();
 
-    setupNavigation();
     setupGlobalSounds();
 
     window.WorldAppearance = {
@@ -567,7 +566,17 @@
         return volume;
       },
 
-      updateSoundSettings
+      updateSoundSettings,
+      setSoundEnabled(enabled) {
+        soundEnabled = Boolean(enabled);
+        localStorage.setItem(SOUND_KEY, String(soundEnabled));
+        updateSoundSettings();
+      },
+      setVolume(value) {
+        volume = Math.max(0, Math.min(1, Number(value) || 0));
+        localStorage.setItem(VOLUME_KEY, String(volume));
+        updateSoundSettings();
+      }
     };
 
     /* Let floating-controls.js receive the settings section */
