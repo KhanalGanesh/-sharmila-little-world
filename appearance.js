@@ -9,9 +9,9 @@
 (() => {
   "use strict";
 
-  const THEME_KEY = "sharmila_world_theme";
-  const SOUND_KEY = "sharmila_world_sound";
-  const VOLUME_KEY = "sharmila_world_volume";
+  const THEME_KEY = "your_world_theme";
+  const SOUND_KEY = "your_world_sound";
+  const VOLUME_KEY = "your_world_volume";
 
   const themes = [
     { id: "romantic-pink", name: "Romantic Pink", dot: "theme-pink" },
@@ -588,7 +588,7 @@
     });
 
     console.log(
-      "Sharmila's Little World appearance ready ♡"
+      "your's Little World appearance ready ♡"
     );
   }
 
