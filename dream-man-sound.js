@@ -43,6 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // CAR ENGINE SOUND
   function startCarSound() {
+    if (localStorage.getItem("sharmila_world_sound") === "false") return;
     const ctx = getAudio();
     if (!ctx) return;
 
@@ -111,6 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // AIRPLANE ENGINE + TAKEOFF SOUND
   function startPlaneSound() {
+    if (localStorage.getItem("sharmila_world_sound") === "false") return;
     const ctx = getAudio();
     if (!ctx) return;
 
