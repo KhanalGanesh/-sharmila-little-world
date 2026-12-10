@@ -400,6 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showReminder() {
+    if (localStorage.getItem("ylw_notifications_enabled") === "false") return;
     closePopup();
 
     const randomMessage =
