@@ -1,5 +1,5 @@
 
-const STORE_KEY = "sharmilaLittleWorld_v2";
+const STORE_KEY = "YourLittleWorld_v2";
 
 const sections = {
   fashion: [
@@ -1519,7 +1519,7 @@ document.getElementById("prepareShare")?.addEventListener("click", () => {
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = "sharmila-shared-results.json";
+  link.download = "your-shared-results.json";
   link.click();
 
   URL.revokeObjectURL(url);
